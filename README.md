@@ -12,7 +12,7 @@ A static site. No build step, no dependencies, no framework.
 index.html    content and structure
 404.html      shown for any unknown path
 style.css     design system and responsive layout
-script.js     theme toggle, star field, parallax, scroll reveals, active nav
+script.js     theme toggle, star field, parallax, filter strips, active nav, lightbox
 images/       photos used in the hero, talks and outreach sections
 .nojekyll     tells GitHub Pages to serve the files as-is
 ```
@@ -45,18 +45,19 @@ Edit `index.html` and push. Everything is plain HTML — publications, talks and
 timeline entries are literal markup, so adding one means copying the block above
 it and changing the text.
 
-A new publication goes at the top of the `<ol class="pubs">` list:
+Publications and talks are grouped by year. A new paper goes inside the
+`<ol class="pubs">` of its year (copy a whole `<div class="yr-group">` for a
+new year). Add `mine` to the class for papers you lead or co-lead:
 
 ```html
-<li class="pub reveal">
-  <span class="pub-year mono">2027</span>
-  <div class="pub-body">
-    <h3 class="pub-title">Title of the paper</h3>
-    <p class="pub-meta"><b class="me">Giménez-Alcázar, A.</b>, Coauthor, B., et al. · <i>Journal</i> <b>vol</b>, page</p>
-    <p class="pub-links"><a class="lnk" href="https://arxiv.org/abs/XXXX.XXXXX" target="_blank" rel="noopener">arXiv:XXXX.XXXXX</a></p>
-  </div>
+<li class="pub">
+  <h4 class="pub-title">Title of the paper</h4>
+  <p class="pub-meta"><b class="me">Giménez-Alcázar, A.</b>, Coauthor, B., et al. · <i>Journal</i> <b>vol</b>, page</p>
+  <p class="pub-links"><a class="lnk" href="https://arxiv.org/abs/XXXX.XXXXX" target="_blank" rel="noopener">arXiv:XXXX.XXXXX</a></p>
 </li>
 ```
+
+Remember to update the paper count in the Publications intro.
 
 ### Photos
 
@@ -87,7 +88,12 @@ python3 -m http.server 8000 --directory .
 
 - Dark and light themes follow the system setting and can be overridden with the
   toggle in the header; the choice persists in `localStorage`.
-- Fonts are Newsreader, IBM Plex Sans and IBM Plex Mono, loaded from Google Fonts.
+- Fonts are STIX Two Text (made for scientific publishing, so λ, ξ, ☉ and ★
+  render properly) and Schibsted Grotesk for the interface, from Google Fonts.
+- The coloured strips at the top edge and in the footer stand for the 56 J-PAS
+  filters. They are generated in `script.js`; the colours are an approximate
+  rendering of each wavelength, decorative rather than data. The top strip is
+  also the reading progress: bands light up as you scroll.
 - The hero spectrum is drawn as inline SVG in `index.html`; it is a schematic of
   an extreme emission-line galaxy, not real data, and the caption says so.
 - The star field is painted on a canvas from a fixed seed, so it looks the same
@@ -98,18 +104,17 @@ python3 -m http.server 8000 --directory .
   astronomer actually worked from — so the stars are dark on cream and the
   brighter ones burn a larger blob. A faded night sky on white just reads as an
   empty page.
-- The headline rises a line at a time from behind a mask, the four J-PAS
-  figures count up when scrolled into view, and a hairline at the top edge
-  tracks reading progress.
+- Motion is limited on purpose: the headline rises a line at a time, the
+  spectrum draws itself and the star field drifts. Everything else on the page
+  is simply there when you scroll to it.
 - `style.css` and `script.js` are referenced with a `?v=` stamp. Bump it when
   you change either file, otherwise returning visitors keep the cached copy
   for up to ten minutes.
 - Clicking any photograph opens it in a native `<dialog>`, which gives Escape,
   the focus trap and focus return without extra code. The paper figures are
   deliberately excluded: they link to their full-resolution file instead.
-- Colours were checked against WCAG AA. `--ink-3` carries most of the small
-  text and needed darkening in light and lightening in dark to clear 4.5:1;
-  `--accent-solid` exists because white on `--accent` only reached 4.03:1.
+- Colours were checked against WCAG AA in both themes (`--ink-3`, the
+  faintest text colour, is 5.3:1 in light and 5.6:1 in dark).
 - All motion is disabled under `prefers-reduced-motion`.
 - The FECYT CV PDF is deliberately **not** in this repository — it contains a
   national ID number and should not be published. `.gitignore` excludes `*.pdf`.

@@ -41,10 +41,7 @@
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
 
-    reveals.forEach(function (el, i) {
-      el.style.transitionDelay = Math.min(i % 6, 5) * 45 + 'ms';
-      io.observe(el);
-    });
+    reveals.forEach(function (el) { io.observe(el); });
   }
 
   /* -------------------------------------------- sticky header hairline */
@@ -76,6 +73,12 @@
     }, { rootMargin: '-64px 0px -70% 0px', threshold: 0 });
 
     sections.forEach(function (s) { spy.observe(s); });
+
+    // The last section is too short to reach the spy's band: mark it at the bottom.
+    window.addEventListener('scroll', function () {
+      if (window.innerHeight + window.scrollY < document.documentElement.scrollHeight - 4) return;
+      links.forEach(function (a, i) { a.classList.toggle('active', i === links.length - 1); });
+    }, { passive: true });
   }
 
   /* ------------------------------------------------- deep sky field */
@@ -290,63 +293,59 @@
     else portrait.addEventListener('load', showPortrait);
   }
 
-  /* ------------------------------------------------ reading progress */
+  /* --------------------------------------------- J-PAS filter strips */
 
-  var bar = document.querySelector('.progress span');
-  if (bar) {
-    var barTicking = false;
-    var updateBar = function () {
-      var max = document.documentElement.scrollHeight - window.innerHeight;
-      var pct = max > 0 ? (window.scrollY / max) * 100 : 0;
-      bar.style.width = Math.min(100, Math.max(0, pct)).toFixed(2) + '%';
-    };
-    window.addEventListener('scroll', function () {
-      if (barTicking) return;
-      barTicking = true;
-      requestAnimationFrame(function () { updateBar(); barTicking = false; });
-    }, { passive: true });
-    window.addEventListener('resize', updateBar);
-    updateBar();
+  // 56 filters: a broad near-UV band, 54 narrow bands spread evenly from
+  // 3780 to 9100 Å, and a broad band at the red end. The colours are an
+  // approximate rendering of each wavelength, for decoration, not data.
+  function waveColour(nm) {
+    var r = 0, g = 0, b = 0, w = Math.max(380, Math.min(780, nm));
+    if (w < 440)      { r = (440 - w) / 60; b = 1; }
+    else if (w < 490) { g = (w - 440) / 50; b = 1; }
+    else if (w < 510) { g = 1; b = (510 - w) / 20; }
+    else if (w < 580) { r = (w - 510) / 70; g = 1; }
+    else if (w < 645) { r = 1; g = (645 - w) / 65; }
+    else              { r = 1; }
+    // Fade towards both ends, and further still outside the visible range.
+    var f = w < 420 ? 0.35 + 0.65 * (w - 380) / 40 : w > 700 ? 0.35 + 0.65 * (780 - w) / 80 : 1;
+    if (nm > 780) f *= Math.max(0.45, 1 - (nm - 780) / 260);
+    if (nm < 380) f *= 0.8;
+    var c = function (v) { return Math.round(255 * Math.pow(v * f, 0.8)); };
+    return 'rgb(' + c(r) + ',' + c(g) + ',' + c(b) + ')';
   }
 
-  /* --------------------------------------------------- counting stats */
+  var bands = [{ nm: 349, broad: true }];
+  for (var k = 0; k < 54; k++) bands.push({ nm: 378 + k * (910 - 378) / 53 });
+  bands.push({ nm: 950, broad: true });
 
-  var counters = document.querySelectorAll('[data-count]');
-  if (counters.length) {
-    var runCount = function (el) {
-      var target = parseInt(el.getAttribute('data-count'), 10);
-      if (isNaN(target)) return;
-      if (reduceMotion) { el.textContent = String(target); return; }
+  var strips = document.querySelectorAll('.filters');
+  Array.prototype.forEach.call(strips, function (strip) {
+    bands.forEach(function (bd) {
+      var i = document.createElement('i');
+      i.style.background = waveColour(bd.nm);
+      if (bd.broad) i.className = 'broad';
+      strip.appendChild(i);
+    });
+  });
 
-      var dur = 1100;
-      var t0 = null;
-      var step = function (now) {
-        if (t0 === null) t0 = now;
-        var k = Math.min(1, (now - t0) / dur);
-        // Ease out quint: fast at first, then settling onto the real number.
-        var eased = 1 - Math.pow(1 - k, 5);
-        el.textContent = String(Math.round(target * eased));
-        if (k < 1) requestAnimationFrame(step);
-        else el.textContent = String(target);
-      };
-      requestAnimationFrame(step);
+  // The top strip doubles as reading progress: bands light up in order.
+  var top = document.querySelector('.filters-top');
+  if (top) {
+    var cells = top.children;
+    var topTicking = false;
+    var updateTop = function () {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      var frac = max > 0 ? window.scrollY / max : 0;
+      var lit = Math.round(frac * cells.length);
+      for (var j = 0; j < cells.length; j++) cells[j].classList.toggle('on', j < lit);
     };
-
-    if (!('IntersectionObserver' in window)) {
-      Array.prototype.forEach.call(counters, runCount);
-    } else {
-      var countWatch = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (!e.isIntersecting) return;
-          runCount(e.target);
-          countWatch.unobserve(e.target);
-        });
-      }, { threshold: 0.6 });
-      Array.prototype.forEach.call(counters, function (el) {
-        el.textContent = '0';
-        countWatch.observe(el);
-      });
-    }
+    window.addEventListener('scroll', function () {
+      if (topTicking) return;
+      topTicking = true;
+      requestAnimationFrame(function () { updateTop(); topTicking = false; });
+    }, { passive: true });
+    window.addEventListener('resize', updateTop);
+    updateTop();
   }
 
   /* ---------------------------------------------------------- lightbox */
