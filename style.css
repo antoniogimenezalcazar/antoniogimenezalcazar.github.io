@@ -533,32 +533,17 @@ a:hover { color: var(--accent-2); text-decoration-color: currentColor; }
 
 /* ------------------------------------------------ "how I find them" */
 
-.explainer {
-  display: grid;
-  grid-template-columns: minmax(180px, 300px) minmax(0, 1fr);
-  gap: 16px clamp(24px, 4vw, 56px);
-  margin: 0 0 clamp(44px, 6vw, 64px);
-  padding: 26px 0 0;
-  border-top: 1px solid var(--rule);
-}
-.ex-text h3 {
-  font-family: var(--serif);
-  font-weight: 500;
-  font-size: 24px;
-  line-height: 1.2;
-  margin: 0 0 10px;
-}
-.ex-text p { margin: 0; font-size: 15.5px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
+.explainer { margin: 4px 0 28px; }
 
 .ex-plot { margin: 0; min-width: 0; }
 .ex-svg { display: block; width: 100%; height: auto; overflow: visible; }
 .ex-axis { fill: none; stroke: var(--rule-2); stroke-width: 1; }
-.ex-tick { font-family: var(--sans); font-size: 17px; fill: var(--ink-3); }
+.ex-tick { font-family: var(--sans); font-size: 24px; fill: var(--ink-3); }
 .ex-spec { fill: none; stroke: var(--ink-2); stroke-width: 1.6; stroke-linejoin: round; }
 .ex-shade { fill: var(--accent-bg); transition: opacity .2s ease; }
-.ex-dot { stroke: var(--bg); stroke-width: 1.5; }
-.ex-dot.hit { stroke: var(--ink); stroke-width: 2.4; r: 7.5px; }
-.ex-lbl { font-family: var(--serif); font-size: 22px; fill: var(--ink-2); transition: opacity .2s ease; }
+.ex-dot { stroke: var(--bg); stroke-width: 1.5; r: 7px; }
+.ex-dot.hit { stroke: var(--ink); stroke-width: 2.6; r: 10px; }
+.ex-lbl { font-family: var(--serif); font-size: 30px; fill: var(--ink-2); transition: opacity .2s ease; }
 .ex-lbl-key { fill: var(--accent-2); }
 
 .ex-ctrl {
@@ -566,9 +551,9 @@ a:hover { color: var(--accent-2); text-decoration-color: currentColor; }
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 18px;
-  margin-top: 14px;
+  margin-top: 8px;
   font-family: var(--sans);
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--ink-3);
 }
 .ex-play {
@@ -591,7 +576,6 @@ a:hover { color: var(--accent-2); text-decoration-color: currentColor; }
 .ex-out { color: var(--ink-2); }
 
 @media (max-width: 760px) {
-  .explainer { grid-template-columns: 1fr; }
   .ex-tick { font-size: 28px; }
   .ex-lbl { font-size: 34px; }
   .ex-dot { r: 8px; }

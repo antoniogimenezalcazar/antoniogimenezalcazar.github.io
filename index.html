@@ -71,7 +71,7 @@
 }
 </script>
 
-<link rel="stylesheet" href="style.css?v=20261206c">
+<link rel="stylesheet" href="style.css?v=20261206d">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='9' fill='none' stroke='%2300a97f' stroke-width='2.5'/><circle cx='16' cy='16' r='3' fill='%2300a97f'/></svg>">
 <script>
 // Applied before first paint so a saved theme never flashes the other one.
@@ -195,28 +195,22 @@
       <p>I work on extreme emission-line galaxies from several directions: finding them in large surveys such as J-PAS and DESI, measuring their chemical abundances directly with JWST spectroscopy, and mapping them with integral-field spectroscopy from MEGARA and MUSE. Many of them produce ionizing photons efficiently enough to have helped reionize the Universe, which makes them the best nearby laboratories for an epoch that is very hard to observe directly.</p>
     </header>
 
-    <div class="explainer">
-      <div class="ex-text">
-        <h3>The J-PAS selection, in one picture</h3>
-        <p>For the J-PAS project, every galaxy is photographed through 54 narrow filters, each about 145&nbsp;Å wide. As redshift grows, the emission lines move to redder wavelengths and pass from one filter to the next. Wherever [O&nbsp;III] lands, that filter jumps above its neighbours, and measuring that jump is how the survey data flag a candidate, out to z&nbsp;≈&nbsp;0.8, where the line reaches the red end of the filter set.</p>
-      </div>
-      <figure class="ex-plot">
-        <svg class="ex-svg" viewBox="0 0 1000 250" role="img" aria-label="Animation: a schematic emission-line galaxy spectrum moves to redder wavelengths as redshift increases from 0 to 0.8. Dots show the flux each J-PAS narrow-band filter records; the filter containing the [O III] line is highlighted and stands above its neighbours."></svg>
-        <figcaption class="ex-ctrl">
-          <button class="ex-play" type="button" aria-label="Pause animation">
-            <svg class="ico-pause" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 5h3.2v14H7zM13.8 5H17v14h-3.2z" fill="currentColor"/></svg>
-            <svg class="ico-play" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7.5 5.2v13.6L18.6 12z" fill="currentColor"/></svg>
-          </button>
-          <label class="ex-z">Redshift <input type="range" min="0" max="0.8" step="0.005" value="0"></label>
-          <output class="ex-out">z = 0.00</output>
-        </figcaption>
-      </figure>
-    </div>
 
     <article class="topic topic-figured">
       <div class="topic-body">
         <h3>Extreme emission-line galaxies in J-PAS</h3>
-        <p>J-PAS images the sky through 56 optical filters, 54 of them narrow-band, so every galaxy gets something close to a low-resolution spectrum. I developed a way to find extreme emission-line galaxies (EELGs) in that data by combining narrow-band equivalent widths with machine learning. It is the first time they have been identified in the survey. The paper uses the first 30&nbsp;deg²; the full survey will cover 8500&nbsp;deg².</p>
+        <p>J-PAS images the sky through 56 optical filters, 54 of them narrow-band and about 145&nbsp;Å wide, so every galaxy gets something close to a low-resolution spectrum. As redshift grows, the emission lines move from one filter to the next, and the filter holding [O&nbsp;III] jumps above its neighbours. I combined that narrow-band excess, measured as an equivalent width, with machine learning to find extreme emission-line galaxies (EELGs), the first identification in the survey. The paper uses the first 30&nbsp;deg²; the full survey will cover 8500&nbsp;deg².</p>
+        <figure class="explainer ex-plot">
+          <svg class="ex-svg" viewBox="0 0 1000 250" role="img" aria-label="Animation: a schematic emission-line galaxy spectrum moves to redder wavelengths as redshift increases from 0 to 0.8. Dots show the flux each J-PAS narrow-band filter records; the filter containing the [O III] line is highlighted and stands above its neighbours."></svg>
+          <figcaption class="ex-ctrl">
+            <button class="ex-play" type="button" aria-label="Pause animation">
+              <svg class="ico-pause" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 5h3.2v14H7zM13.8 5H17v14h-3.2z" fill="currentColor"/></svg>
+              <svg class="ico-play" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7.5 5.2v13.6L18.6 12z" fill="currentColor"/></svg>
+            </button>
+            <label class="ex-z">Redshift <input type="range" min="0" max="0.8" step="0.005" value="0"></label>
+            <output class="ex-out">z = 0.00</output>
+          </figcaption>
+        </figure>
         <ul class="findings">
           <li><b>917 EELGs</b> out to <b>z&nbsp;=&nbsp;0.8</b>, with rest-frame equivalent widths above 300&nbsp;Å.</li>
           <li><b>95% purity and 96% completeness</b> down to i<sub>SDSS</sub>&nbsp;&lt;&nbsp;22.5&nbsp;mag, checked against DESI&nbsp;DR1 spectra.</li>
@@ -686,6 +680,6 @@
   <p class="lightbox-cap"></p>
 </dialog>
 
-<script src="script.js?v=20261206c"></script>
+<script src="script.js?v=20261206d"></script>
 </body>
 </html>
