@@ -348,6 +348,131 @@
     updateTop();
   }
 
+  /* ------------------------------------------- "how I find them" plot */
+
+  // A schematic galaxy spectrum is redshifted through the J-PAS narrow-band
+  // filters. Each dot is the mean flux across one 145 Å filter; the filter
+  // holding [O III] 5007 is shaded. Illustrative, not data.
+  var ex = document.querySelector('.explainer');
+  if (ex) {
+    var SVGNS = 'http://www.w3.org/2000/svg';
+    var exSvg = ex.querySelector('.ex-svg');
+    var slider = ex.querySelector('input[type=range]');
+    var outEl = ex.querySelector('.ex-out');
+    var playBtn = ex.querySelector('.ex-play');
+
+    var L0 = 3500, L1 = 9500, Y0 = 196, W = 1000;
+    var px = function (lam) { return (lam - L0) / (L1 - L0) * W; };
+    var el = function (name, attrs, parent) {
+      var n = document.createElementNS(SVGNS, name);
+      for (var a in attrs) n.setAttribute(a, attrs[a]);
+      (parent || exSvg).appendChild(n);
+      return n;
+    };
+
+    var exLines = [
+      [3727, 40], [3869, 13], [4102, 7], [4340, 12], [4861, 26],
+      [4959, 46], [5007, 136], [5876, 4], [6563, 70], [6584, 3]
+    ];
+    var SIG = 13; // Å, observed, broadened so the line stays visible
+
+    function flux(lam, z) {
+      var f = 0;
+      for (var i = 0; i < exLines.length; i++) {
+        var d = (lam - exLines[i][0] * (1 + z)) / (SIG * (1 + z * 0.5));
+        if (d > -5 && d < 5) f += exLines[i][1] * Math.exp(-0.5 * d * d);
+      }
+      return f;
+    }
+
+    var filt = [];
+    for (var q = 0; q < 54; q++) filt.push(3780 + q * (9100 - 3780) / 53);
+
+    var shade = el('rect', { 'class': 'ex-shade', y: 14, height: Y0 - 14, width: px(L0 + 145) });
+    el('path', { 'class': 'ex-axis', d: 'M0 ' + (Y0 + 6) + ' H' + W });
+    [4000, 5000, 6000, 7000, 8000, 9000].forEach(function (l) {
+      el('path', { 'class': 'ex-axis', d: 'M' + px(l) + ' ' + (Y0 + 6) + ' v6' });
+      var tx = el('text', { 'class': 'ex-tick', x: px(l), y: Y0 + 34, 'text-anchor': 'middle' });
+      tx.textContent = l === 9000 ? '9000 Å' : String(l);
+    });
+    var spec = el('path', { 'class': 'ex-spec' });
+    var dotEls = filt.map(function (l) {
+      return el('circle', { r: 5.5, cx: px(l), fill: waveColour(l / 10), 'class': 'ex-dot' });
+    });
+    var lblO3 = el('text', { 'class': 'ex-lbl ex-lbl-key', 'text-anchor': 'middle' });
+    lblO3.textContent = '[O III]';
+    var lblHa = el('text', { 'class': 'ex-lbl', 'text-anchor': 'middle' });
+    lblHa.textContent = 'Hα';
+
+    function draw(z) {
+      var d = '';
+      for (var x = 0; x <= W; x += 2) {
+        var lam = L0 + x / W * (L1 - L0);
+        d += (x ? 'L' : 'M') + x + ' ' + (Y0 - flux(lam, z)).toFixed(1);
+      }
+      spec.setAttribute('d', d);
+
+      var o3 = 5007 * (1 + z), best = -1, bestD = 1e9;
+      for (var i = 0; i < filt.length; i++) {
+        var s = 0;
+        for (var k = -6; k <= 6; k++) s += flux(filt[i] + k * 12.08, z);
+        dotEls[i].setAttribute('cy', (Y0 - s / 13).toFixed(1));
+        var dd = Math.abs(filt[i] - o3);
+        if (dd < bestD) { bestD = dd; best = i; }
+      }
+      for (var j = 0; j < dotEls.length; j++) dotEls[j].classList.toggle('hit', j === best && bestD < 72.5);
+      shade.setAttribute('x', px(filt[best] - 72.5).toFixed(1));
+      shade.style.opacity = bestD < 72.5 ? 1 : 0;
+
+      lblO3.setAttribute('x', px(o3).toFixed(1));
+      lblO3.setAttribute('y', (Y0 - 150).toFixed(1));
+      var ha = 6563 * (1 + z);
+      lblHa.setAttribute('x', px(ha).toFixed(1));
+      lblHa.setAttribute('y', (Y0 - 84).toFixed(1));
+      lblHa.style.opacity = ha < L1 - 60 ? 1 : 0;
+
+      slider.value = z.toFixed(3);
+      outEl.textContent = 'z = ' + z.toFixed(2) + ' · [O III] λ5007 observed at ' + Math.round(o3) + ' Å';
+    }
+
+    var exZ = 0, exDir = 1, exPlaying = !reduceMotion, exVisible = false, exRaf = null, exLast = null;
+    var PERIOD = 9000; // ms for 0 → 0.8
+
+    function exFrame(now) {
+      if (exLast === null) exLast = now;
+      var dt = Math.min(64, now - exLast); exLast = now;
+      exZ += exDir * 0.8 * dt / PERIOD;
+      if (exZ >= 0.8) { exZ = 0.8; exDir = -1; }
+      if (exZ <= 0) { exZ = 0; exDir = 1; }
+      draw(exZ);
+      exRaf = requestAnimationFrame(exFrame);
+    }
+    function exSync() {
+      var run = exPlaying && exVisible && !document.hidden;
+      if (run && !exRaf) { exLast = null; exRaf = requestAnimationFrame(exFrame); }
+      if (!run && exRaf) { cancelAnimationFrame(exRaf); exRaf = null; }
+      ex.classList.toggle('paused', !exPlaying);
+      playBtn.setAttribute('aria-label', exPlaying ? 'Pause animation' : 'Play animation');
+    }
+
+    playBtn.addEventListener('click', function () { exPlaying = !exPlaying; exSync(); });
+    slider.addEventListener('input', function () {
+      exPlaying = false; exSync();
+      exZ = parseFloat(slider.value); draw(exZ);
+    });
+    document.addEventListener('visibilitychange', exSync);
+    if ('IntersectionObserver' in window) {
+      var exWatch = new IntersectionObserver(function (es) {
+        exVisible = es[0].isIntersecting; exSync();
+      }, { threshold: 0.2 });
+      exWatch.observe(ex);
+    }
+
+    exZ = reduceMotion ? 0.3 : 0;
+    draw(exZ);
+    exSync();
+  }
+
   /* ---------------------------------------------------------- lightbox */
 
   var box = document.querySelector('.lightbox');
