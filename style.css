@@ -370,7 +370,18 @@ a:hover { color: var(--accent-2); text-decoration-color: currentColor; }
   transform-box: fill-box;
   transform-origin: center bottom;
 }
-.sp-key { fill: var(--accent); }
+.sp-line { stroke: var(--ink-2); stroke-width: 0.8; stroke-linejoin: round; }
+.sp-key { fill: var(--accent); stroke: var(--accent); }
+.sp-aur { fill: var(--accent); stroke: var(--accent); }
+
+/* What J-PAS would record: one dot per narrow-band filter. */
+.sp-phot circle { stroke: var(--bg); stroke-width: 1.6; opacity: 0; }
+.sp-leader { fill: none; stroke: var(--ink-3); stroke-width: 1; }
+.sp-label .sp-label-aur { font-family: var(--sans); font-size: 15px; fill: var(--accent-2); }
+.sp-label .sp-label-hit { font-family: var(--sans); font-size: 15px; fill: var(--ink-2); }
+.sp-phot .sp-hit { stroke: var(--ink); stroke-width: 2; }
+.sp-drop { fill: none; stroke: var(--ink-2); stroke-width: 1.2; stroke-dasharray: 3 3; opacity: 0; }
+.spectrum-fig.in .sp-drop { animation: sp-fade .5s ease 2.1s forwards; }
 .sp-glow { opacity: 0; }
 .sp-axis path { fill: none; stroke: var(--rule-2); stroke-width: 1; }
 .sp-tick text { font-family: var(--sans); font-size: 16px; fill: var(--ink-3); }
@@ -385,7 +396,10 @@ a:hover { color: var(--accent-2); text-decoration-color: currentColor; }
 .spectrum-fig.in .sp-glow {
   animation: sp-fade 1.1s ease .9s forwards, sp-breathe 7s ease-in-out 2.2s infinite;
 }
-.spectrum-fig.in .sp-label text { animation: sp-fade .7s ease 1.25s forwards; }
+.spectrum-fig.in .sp-label text,
+.spectrum-fig.in .sp-leader { animation: sp-fade .7s ease 1.25s forwards; }
+.sp-leader { opacity: 0; }
+.spectrum-fig.in .sp-phot circle { animation: sp-fade .5s ease forwards; animation-delay: var(--d, 1.5s); }
 
 @keyframes sp-draw { to { stroke-dashoffset: 0; } }
 @keyframes sp-rise { to { transform: scaleY(1); } }
@@ -813,7 +827,10 @@ a:hover { color: var(--accent-2); text-decoration-color: currentColor; }
   .hero h1 .ln > span { transform: none; transition: none; }
   .sp-continuum { stroke-dashoffset: 0; }
   .sp-line { transform: scaleY(1); }
-  .sp-glow, .sp-label text { opacity: 1; }
+  .sp-glow, .sp-label text, .sp-leader, .sp-phot circle, .sp-drop { opacity: 1; }
+  .spectrum-fig.in .sp-phot circle,
+  .spectrum-fig.in .sp-drop,
+  .spectrum-fig.in .sp-leader,
   .spectrum-fig.in .sp-continuum,
   .spectrum-fig.in .sp-line,
   .spectrum-fig.in .sp-glow,
@@ -848,8 +865,9 @@ a:hover { color: var(--accent-2); text-decoration-color: currentColor; }
   /* SVG text scales with the viewBox: drop the small annotations and
      enlarge the key one. */
   .sp-tick, .sp-axis { display: none; }
-  .sp-label text:not(.sp-label-key) { display: none; }
-  .sp-label text.sp-label-key { font-size: 34px; }
+  .sp-label text:not(.sp-label-key), .sp-leader { display: none; }
+  .sp-phot circle { r: 7px; }
+  .sp-label text.sp-label-key { font-size: 44px; }
 }
 
 @media (max-width: 560px) {
@@ -869,7 +887,7 @@ a:hover { color: var(--accent-2); text-decoration-color: currentColor; }
   .shot img { break-inside: avoid; }
   .sp-continuum { stroke-dashoffset: 0; }
   .sp-line { transform: scaleY(1); }
-  .sp-glow, .sp-label text { opacity: 1; }
+  .sp-glow, .sp-label text, .sp-leader, .sp-phot circle, .sp-drop { opacity: 1; }
   .hero h1 .ln > span { transform: none; }
   body { background: #fff; color: #000; font-size: 11pt; }
   .band, .hero { padding: 16pt 0; }
