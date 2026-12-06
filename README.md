@@ -1,8 +1,8 @@
-# agzalcazar.github.io
+# antoniogimenezalcazar.github.io
 
 Personal academic website of **Antonio Giménez Alcázar** — PhD candidate in astrophysics at the Instituto de Astrofísica de Andalucía (IAA-CSIC), Granada.
 
-Live at <https://agzalcazar.github.io>
+Live at <https://antoniogimenezalcazar.github.io>
 
 ## What it is
 
@@ -19,7 +19,7 @@ images/       photos used in the hero, talks and outreach sections
 
 ## Publishing it
 
-Create a repository on GitHub named exactly `agzalcazar.github.io` — the name
+Create a repository on GitHub named exactly `antoniogimenezalcazar.github.io` — the name
 is what makes it a user site served from the domain root.
 
 Create it **completely empty**: no README, no .gitignore, no licence. If you tick
@@ -29,7 +29,7 @@ rejected as non-fast-forward.
 Then:
 
 ```bash
-git remote add origin https://github.com/agzalcazar/agzalcazar.github.io.git
+git remote add origin https://github.com/antoniogimenezalcazar/antoniogimenezalcazar.github.io.git
 git branch -M main
 git push -u origin main
 ```
