@@ -96,14 +96,14 @@ python3 -m http.server 8000 --directory .
   also the reading progress: bands light up as you scroll.
 - The hero spectrum is drawn as inline SVG in `index.html`; it is a schematic of
   an extreme emission-line galaxy, not real data, and the caption says so.
-- The star field is painted on a canvas from a fixed seed, so it looks the same
-  on every visit. It drifts slowly and the stars scintillate; the loop only runs
-  while the hero is on screen and stops in a background tab.
-- The two themes render that field differently on purpose. Dark is the night
-  sky: bright points on black. Light is a photographic plate — the negative an
-  astronomer actually worked from — so the stars are dark on cream and the
-  brighter ones burn a larger blob. A faded night sky on white just reads as an
-  empty page.
+- The star field is one fixed canvas behind the whole page, painted from a
+  fixed seed so it looks the same on every visit. Three depth layers move at
+  different rates as you scroll, the stars scintillate, and below the hero the
+  field dims so it never competes with the text. It runs at about 30 fps and
+  stops in a background tab.
+- Dark mode adds a faint teal and violet glow (`--sky` in `style.css`). Light
+  mode keeps the stars as small crisp points: anything soft on a pale ground
+  reads as dirt on the screen.
 - Motion is limited on purpose: the headline rises a line at a time, the
   spectrum draws itself and the star field drifts. Everything else on the page
   is simply there when you scroll to it.

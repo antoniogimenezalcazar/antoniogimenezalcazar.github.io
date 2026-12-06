@@ -24,6 +24,9 @@
   --on-accent: #ffffff;
   --glow-in:   0.12;
   --glow-mid:  0.04;
+  --sky:
+    radial-gradient(70vw 55vh at 92% -8%, oklch(0.93 0.035 200 / 0.9), transparent 70%),
+    radial-gradient(60vw 50vh at -5% 108%, oklch(0.94 0.025 280 / 0.8), transparent 70%);
 
   --serif: "STIX Two Text", "STIX Two", Cambria, "Times New Roman", serif;
   --sans:  "Schibsted Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -50,6 +53,9 @@
     --on-accent: #07120e;
     --glow-in:   0.30;
     --glow-mid:  0.10;
+    --sky:
+      radial-gradient(70vw 60vh at 92% -10%, oklch(0.34 0.07 190 / 0.7), transparent 70%),
+      radial-gradient(65vw 55vh at -8% 110%, oklch(0.30 0.08 290 / 0.6), transparent 70%);
   }
 }
 
@@ -69,6 +75,9 @@
   --on-accent: #07120e;
   --glow-in:   0.30;
   --glow-mid:  0.10;
+  --sky:
+    radial-gradient(70vw 60vh at 92% -10%, oklch(0.34 0.07 190 / 0.7), transparent 70%),
+    radial-gradient(65vw 55vh at -8% 110%, oklch(0.30 0.08 290 / 0.6), transparent 70%);
 }
 
 * { box-sizing: border-box; }
@@ -86,7 +95,8 @@ html {
 
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--sky), var(--bg);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--serif);
   font-size: 18px;
@@ -157,13 +167,16 @@ a:hover { color: var(--accent-2); text-decoration-color: currentColor; }
   position: sticky;
   top: 0;
   z-index: 50;
-  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition: border-color .25s ease, background-color .25s ease;
+}
+.topbar.stuck {
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid transparent;
-  transition: border-color .25s ease;
+  border-bottom-color: var(--rule);
 }
-.topbar.stuck { border-bottom-color: var(--rule); }
 
 .topbar-in {
   display: flex;
@@ -253,16 +266,14 @@ a:hover { color: var(--accent-2); text-decoration-color: currentColor; }
 .hero-in { position: relative; z-index: 1; }
 
 .skyfield {
-  position: absolute;
-  /* Taller than the hero so the parallax offset never exposes its edge. */
-  inset: -25% 0 auto 0;
+  position: fixed;
+  inset: 0;
   width: 100%;
-  height: 150%;
-  z-index: 0;
+  height: 100%;
+  z-index: -1;
   pointer-events: none;
   opacity: 0;
   transition: opacity 1.2s ease;
-  will-change: transform;
 }
 .skyfield.in { opacity: 1; }
 

@@ -83,14 +83,16 @@
 
   /* ------------------------------------------------- deep sky field */
 
+  // One fixed sky behind the whole page. Three depth layers drift at
+  // different rates as you scroll; below the hero the field dims so it
+  // never competes with the text.
   var sky = document.querySelector('.skyfield');
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (sky && sky.getContext) {
     var ctx = sky.getContext('2d');
 
-    // Deterministic PRNG: the field is identical on every load, so the page
-    // never looks like it reshuffled itself between visits.
+    // Deterministic PRNG: the field is identical on every visit.
     function rng(seed) {
       return function () {
         seed = (seed * 1664525 + 1013904223) % 4294967296;
@@ -98,155 +100,106 @@
       };
     }
 
-    // Positions are normalised, so a resize re-renders without rebuilding
-    // (and therefore without moving any star).
     var stars = [];
-    var nebulae = [];
-
     (function build() {
       var rand = rng(20260913);
-      for (var i = 0; i < 200; i++) {
-        // Skewed so bright sources stay rare, as in a real magnitude distribution.
-        var mag = Math.pow(rand(), 2.6);
-        stars.push({
-          x: rand(),
-          y: rand(),
-          mag: mag,
-          accent: rand() > 0.88,
-          phase: rand() * Math.PI * 2,
-          speed: 0.25 + rand() * 0.75,
-          twinkles: rand() > 0.45
-        });
-      }
-      for (var g = 0; g < 10; g++) {
-        nebulae.push({
-          x: rand(), y: rand(),
-          r: 16 + rand() * 34,
-          squash: 0.45 + rand() * 0.4,
-          rot: rand() * Math.PI,
-          a: rand()
-        });
+      // depth 0 = far (many, faint, slow), 2 = near (few, bright, faster)
+      var counts = [170, 70, 22];
+      for (var dpt = 0; dpt < 3; dpt++) {
+        for (var i = 0; i < counts[dpt]; i++) {
+          stars.push({
+            x: rand(), y: rand(), d: dpt,
+            mag: Math.min(1, Math.pow(rand(), 2.2) * 0.7 + dpt * 0.18),
+            accent: rand() > 0.9,
+            warm: rand() > 0.86,
+            phase: rand() * Math.PI * 2,
+            speed: 0.3 + rand() * 0.8,
+            twinkles: rand() > 0.4
+          });
+        }
       }
     })();
 
-    var w = 0, h = 0, dpr = 1;
+    var PARALLAX = [0.04, 0.09, 0.17];
+    var w = 0, h = 0, dpr = 1, heroH = 800;
+    var heroEl = document.querySelector('.hero');
 
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = sky.offsetWidth;
-      h = sky.offsetHeight;
+      w = window.innerWidth;
+      h = window.innerHeight;
       sky.width = Math.round(w * dpr);
       sky.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      heroH = heroEl ? heroEl.offsetHeight : h;
     }
 
     function render(t) {
       if (!w || !h) return;
-
       var dark = currentTheme() === 'dark';
       var css = getComputedStyle(document.documentElement);
       var accent = css.getPropertyValue('--accent').trim() || '#0a8';
-      // Light theme is a photographic plate, not a faded night sky: on a glass
-      // negative the stars are DARK and the brighter ones burn a LARGER blob.
-      var ink = dark ? '#cfd3d8' : '#1b1d21';
+      var sy = window.scrollY || 0;
 
-      // Very slow drift on two incommensurate periods, so the field never
-      // visibly repeats a position.
-      var dx = Math.sin(t / 38000) * 14;
-      var dy = Math.cos(t / 61000) * 10;
+      // Full strength over the hero, settling to a quieter field below it.
+      var k = Math.max(0, Math.min(1, 1 - sy / (heroH * 0.9)));
+      var dim = (dark ? 0.5 : 0.42) + (1 - (dark ? 0.5 : 0.42)) * k;
 
       ctx.clearRect(0, 0, w, h);
-
-      for (var n = 0; n < nebulae.length; n++) {
-        var g = nebulae[n];
-        if (!dark && n >= 5) continue;
-        var gx = g.x * w + dx * 0.45;
-        var gy = g.y * h + dy * 0.45;
-        var grad = ctx.createRadialGradient(gx, gy, 0, gx, gy, g.r);
-        grad.addColorStop(0, dark ? accent : ink);
-        grad.addColorStop(1, 'transparent');
-        ctx.globalAlpha = dark ? 0.05 + g.a * 0.05 : 0.030 + g.a * 0.026;
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.ellipse(gx, gy, g.r, g.r * g.squash, g.rot, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      var drift = reduceMotion ? 0 : Math.sin(t / 47000) * 10;
 
       for (var i = 0; i < stars.length; i++) {
         var st = stars[i];
-        var sx = st.x * w + dx;
-        var sy = st.y * h + dy;
+        var span = h + 40;
+        var yy = (st.y * span - sy * PARALLAX[st.d]) % span;
+        if (yy < 0) yy += span;
+        yy -= 20;
+        var xx = st.x * w + drift * (st.d + 1) * 0.5;
 
-        // Scintillation: a slow breath on alpha, not a strobe.
         var tw = st.twinkles && !reduceMotion
-          ? 0.62 + 0.38 * Math.sin(t / 1000 * st.speed + st.phase)
-          : 1;
+          ? 0.6 + 0.4 * Math.sin(t / 1000 * st.speed + st.phase) : 1;
 
-        // Floors matter more than ceilings here: most sources are faint, and
-        // a sub-pixel dot at 13% alpha simply does not render on cream.
-        var r = dark ? 0.45 + st.mag * 1.8 : 0.75 + st.mag * 2.2;
-        var a = (dark ? 0.18 + st.mag * 0.55 : 0.24 + st.mag * 0.46) * tw;
-
-        ctx.fillStyle = st.accent ? accent : ink;
-
-        // Brightest sources get a soft bloom — emulsion halation on the
-        // plate, atmospheric seeing on the sky. Kept rarer and tighter on
-        // light, where a wide halo reads as a smudge over the copy.
-        if (st.mag > (dark ? 0.62 : 0.78)) {
-          ctx.globalAlpha = a * (dark ? 0.16 : 0.08);
-          ctx.beginPath();
-          ctx.arc(sx, sy, r * (dark ? 3.6 : 2.4), 0, Math.PI * 2);
-          ctx.fill();
+        var r, a, col;
+        if (dark) {
+          r = 0.4 + st.mag * 1.5;
+          a = (0.22 + st.mag * 0.7) * tw * dim;
+          col = st.accent ? accent : st.warm ? '#f3d9b0' : '#dfe6f0';
+        } else {
+          // Crisp points, no halos: on a pale ground anything soft reads as dirt.
+          r = 0.45 + st.mag * 1.1;
+          a = (0.28 + st.mag * 0.5) * tw * dim;
+          col = st.accent ? accent : '#2a3140';
         }
 
+        if (dark && st.mag > 0.7) {
+          ctx.globalAlpha = a * 0.14;
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(xx, yy, r * 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.globalAlpha = a;
+        ctx.fillStyle = col;
         ctx.beginPath();
-        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        ctx.arc(xx, yy, r, 0, Math.PI * 2);
         ctx.fill();
       }
-
       ctx.globalAlpha = 1;
       sky.classList.add('in');
     }
 
-    var raf = null;
-    var running = false;
-
+    // ~30 fps is plenty for a slow twinkle, and halves the cost.
+    var raf = null, lastDraw = 0;
     function frame(now) {
-      render(now);
+      if (now - lastDraw > 33) { render(now); lastDraw = now; }
       raf = requestAnimationFrame(frame);
     }
-
-    function start() {
-      if (running || reduceMotion) return;
-      running = true;
-      raf = requestAnimationFrame(frame);
-    }
-
-    function stop() {
-      running = false;
-      if (raf) cancelAnimationFrame(raf);
-      raf = null;
-    }
+    function start() { if (!raf && !reduceMotion) raf = requestAnimationFrame(frame); }
+    function stop() { if (raf) cancelAnimationFrame(raf); raf = null; }
 
     resize();
     render(performance.now());
-
-    // Animate only while the hero is on screen, and never in a hidden tab.
-    // The observer is held in a variable on purpose: an unreferenced one can
-    // be collected before it ever fires, which silently kills the loop.
     start();
-
-    var hero = document.querySelector('.hero');
-    var heroWatch = null;
-    if (hero && 'IntersectionObserver' in window) {
-      heroWatch = new IntersectionObserver(function (entries) {
-        for (var i = 0; i < entries.length; i++) {
-          entries[i].isIntersecting ? start() : stop();
-        }
-      }, { threshold: 0 });
-      heroWatch.observe(hero);
-    }
 
     document.addEventListener('visibilitychange', function () {
       document.hidden ? stop() : start();
@@ -255,27 +208,17 @@
     var resizeTimer;
     window.addEventListener('resize', function () {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () {
-        resize();
-        render(performance.now());
-      }, 180);
+      resizeTimer = setTimeout(function () { resize(); render(performance.now()); }, 150);
     });
+
+    // With motion reduced there is no loop, so redraw on scroll for parallax.
+    if (reduceMotion) {
+      window.addEventListener('scroll', function () { render(0); }, { passive: true });
+    }
 
     if (toggle) toggle.addEventListener('click', function () {
       setTimeout(function () { render(performance.now()); }, 30);
     });
-
-    if (!reduceMotion) {
-      var ticking = false;
-      window.addEventListener('scroll', function () {
-        if (ticking) return;
-        ticking = true;
-        requestAnimationFrame(function () {
-          sky.style.transform = 'translate3d(0,' + (window.scrollY * 0.18).toFixed(1) + 'px,0)';
-          ticking = false;
-        });
-      }, { passive: true });
-    }
   }
 
   /* ----------------------------------------------------- portrait */
