@@ -586,6 +586,10 @@ a:hover { color: var(--accent-2); text-decoration-color: currentColor; }
 .ex-z input { width: clamp(120px, 22vw, 220px); accent-color: var(--accent-solid); }
 .ex-out { color: var(--ink-2); }
 
+@media (max-width: 1100px) {
+  .out .shots { --h: 200px; }
+}
+
 @media (max-width: 760px) {
   .ex-tick { font-size: 28px; }
   .ex-lbl { font-size: 34px; }
@@ -732,10 +736,16 @@ a:hover { color: var(--accent-2); text-decoration-color: currentColor; }
   margin: 0 0 12px;
 }
 .out-text p { margin: 0; font-size: 16.5px; color: var(--ink-2); text-wrap: pretty; }
-.out-lead .shots { grid-template-columns: 1.75fr 1fr; }
-.out-lead .shot-wide { grid-column: auto; }
-.out:not(.out-lead) .shots:has(.shot:nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 260px)); }
-.out-one .shots { grid-template-columns: minmax(0, 260px); }
+/* Every outreach photo shares one height; widths follow each photo's own
+   proportions (--ar, set in the HTML), so nothing is cropped. */
+.out .shots {
+  --h: 230px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px;
+}
+.out .shot { flex: none; width: min(100%, calc(var(--h) * var(--ar))); }
 
 /* ----------------------------------------------------------- about */
 
@@ -924,9 +934,9 @@ a:hover { color: var(--accent-2); text-decoration-color: currentColor; }
 
 @media (max-width: 560px) {
   body { font-size: 17px; }
-  .shots, .out-lead .shots, .out:not(.out-lead) .shots:has(.shot:nth-child(2):last-child) { grid-template-columns: 1fr 1fr; }
-  .shot-wide, .out-lead .shot-wide { grid-column: 1 / -1; }
-  .out-one .shots { grid-template-columns: minmax(0, 220px); }
+  .shots { grid-template-columns: 1fr 1fr; }
+  .shot-wide { grid-column: 1 / -1; }
+  .out .shots { --h: 190px; }
   .tl-item { grid-template-columns: 1fr; gap: 2px; }
   .hero-links { gap: 12px 20px; }
   .mail { font-size: 30px; }
