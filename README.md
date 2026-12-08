@@ -115,6 +115,11 @@ python3 -m http.server 8000 --directory .
   deliberately excluded: they link to their full-resolution file instead.
 - Colours were checked against WCAG AA in both themes (`--ink-3`, the
   faintest text colour, is 5.3:1 in light and 5.6:1 in dark).
+- Paper figures have no panel. In light mode the published PNG is multiplied
+  into the page; in dark mode a `-dark.png` variant is shown instead, with the
+  white made transparent and black ink turned light grey, data colours
+  untouched. After replacing a figure, regenerate them with
+  `python3 tools/make-dark-figures.py images`.
 - All motion is disabled under `prefers-reduced-motion`.
 - The FECYT CV PDF is deliberately **not** in this repository — it contains a
   national ID number and should not be published. `.gitignore` excludes `*.pdf`.

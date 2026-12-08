@@ -608,14 +608,17 @@ a:hover { color: var(--accent-2); text-decoration-color: currentColor; }
   display: block;
   width: 100%;
   height: auto;
-  /* The figures are published on white. Multiply drops that white into the
-     page ground; in dark mode they are inverted with the hue turned back, so
-     axes and text go light while the data keep their colours. */
-  mix-blend-mode: multiply;
 }
-:root[data-theme="dark"] .paperfig img { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; }
+/* Light: the published figure, its white multiplied into the page.
+   Dark: a pre-made variant (images/*-dark.png) with the white removed and
+   black ink turned light grey; every data colour is the original. */
+.paperfig .fig-l { mix-blend-mode: multiply; }
+.paperfig .fig-d { display: none; }
+:root[data-theme="dark"] .paperfig .fig-l { display: none; }
+:root[data-theme="dark"] .paperfig .fig-d { display: block; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .paperfig img { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; }
+  :root:not([data-theme="light"]) .paperfig .fig-l { display: none; }
+  :root:not([data-theme="light"]) .paperfig .fig-d { display: block; }
 }
 .paperfig figcaption {
   margin-top: 10px;
