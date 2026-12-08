@@ -381,7 +381,8 @@ a:hover { color: var(--accent-2); text-decoration-color: currentColor; }
   transform-box: fill-box;
   transform-origin: center bottom;
 }
-.sp-line { stroke: var(--ink-2); stroke-width: 0.8; stroke-linejoin: round; }
+.sp-line { stroke: var(--ink-2); stroke-width: 0.8; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.sp-continuum { vector-effect: non-scaling-stroke; }
 .sp-key { fill: var(--accent); stroke: var(--accent); }
 .sp-aur { fill: var(--accent); stroke: var(--accent); }
 
@@ -591,10 +592,11 @@ a:hover { color: var(--accent-2); text-decoration-color: currentColor; }
 }
 
 @media (max-width: 760px) {
-  .ex-tick { font-size: 28px; }
-  .ex-lbl { font-size: 34px; }
-  .ex-dot { r: 8px; }
-  .ex-dot.hit { r: 11px; }
+  .ex-tick { font-size: 34px; }
+  .ex-lbl { font-size: 44px; }
+  .ex-dot { r: 12px; stroke-width: 2.5; }
+  .ex-dot.hit { r: 17px; stroke-width: 4; }
+  .ex-spec { stroke-width: 2.6; }
 }
 
 /* ------------------------------------------------------ paper figures */
@@ -606,11 +608,14 @@ a:hover { color: var(--accent-2); text-decoration-color: currentColor; }
   display: block;
   width: 100%;
   height: auto;
-  /* Published on white and never recoloured, so a white panel in both themes. */
-  background: #fff;
-  padding: 10px;
-  border-radius: 2px;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 6px 18px -10px rgb(0 0 0 / 0.25);
+  /* The figures are published on white. Multiply drops that white into the
+     page ground; in dark mode they are inverted with the hue turned back, so
+     axes and text go light while the data keep their colours. */
+  mix-blend-mode: multiply;
+}
+:root[data-theme="dark"] .paperfig img { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .paperfig img { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; }
 }
 .paperfig figcaption {
   margin-top: 10px;
@@ -916,7 +921,6 @@ a:hover { color: var(--accent-2); text-decoration-color: currentColor; }
 }
 
 @media (max-width: 760px) {
-  .nav { display: none; }
   .topbar-in { justify-content: space-between; }
   .sec-head, .yr-group, .out { grid-template-columns: 1fr; }
   .yr { margin-bottom: 14px; font-size: 26px; }
@@ -928,7 +932,8 @@ a:hover { color: var(--accent-2); text-decoration-color: currentColor; }
   /* SVG text scales with the viewBox: drop the small annotations and
      enlarge the key one. */
   .sp-tick, .sp-axis { display: none; }
-  .sp-label text:not(.sp-label-key), .sp-leader { display: none; }
+  .sp-leader, .sp-label .sp-label-aur { display: none; }
+  .sp-label text { font-size: 34px; }
   .sp-label text.sp-label-key { font-size: 44px; }
 }
 
@@ -940,6 +945,56 @@ a:hover { color: var(--accent-2); text-decoration-color: currentColor; }
   .tl-item { grid-template-columns: 1fr; gap: 2px; }
   .hero-links { gap: 12px 20px; }
   .mail { font-size: 30px; }
+}
+
+/* ------------------------------------------------------------ phones */
+
+@media (max-width: 760px) {
+  /* Section links stay available: a second, swipeable row in the header. */
+  .topbar-in { flex-wrap: wrap; height: auto; padding-top: 10px; row-gap: 0; }
+  .nav {
+    display: flex;
+    order: 3;
+    width: calc(100% + 2 * var(--pad));
+    margin: 0 calc(-1 * var(--pad));
+    padding: 2px var(--pad) 4px;
+    gap: 22px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+            mask-image: linear-gradient(90deg, #000 85%, transparent);
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { padding: 10px 0 12px; font-size: 14.5px; }
+  html { scroll-padding-top: 108px; }
+
+  /* Comfortable tap targets. */
+  .hero-links { gap: 6px 22px; }
+  .hero-links .btn-primary { flex: 1 1 100%; justify-content: center; min-height: 48px; }
+  .txt, .contact-links a { display: inline-block; padding: 10px 0; }
+  .lnk { display: inline-block; padding: 9px 0; }
+  .pub-links, .cite { line-height: 1.5; }
+  .theme-btn { width: 40px; height: 40px; }
+
+  /* "Other work" becomes a swipeable row instead of three long stacked cards. */
+  .others {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    margin: 0 calc(-1 * var(--pad));
+    padding: 0 var(--pad) 10px;
+    scrollbar-width: thin;
+  }
+  .other {
+    flex: 0 0 86%;
+    scroll-snap-align: start;
+    padding: 18px 18px 14px;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+  }
+  .sub::after { content: " · swipe"; text-transform: none; letter-spacing: 0; font-weight: 400; }
 }
 
 /* ----------------------------------------------------------- print */

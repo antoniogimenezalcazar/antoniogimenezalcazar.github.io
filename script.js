@@ -291,6 +291,33 @@
     updateTop();
   }
 
+  /* ------------------------------------- hero spectrum on narrow screens */
+
+  // The schematic spectrum is very wide and short. On a phone it is stretched
+  // vertically around its baseline so the lines read at a useful size.
+  var heroSpec = document.querySelector('.spectrum');
+  if (heroSpec) {
+    var specNarrow = window.matchMedia('(max-width: 720px)');
+    var BASE_Y = 190, STRETCH = 2.2;
+    var specLabels = heroSpec.querySelectorAll('.sp-label text');
+    Array.prototype.forEach.call(specLabels, function (tx) { tx.dataset.y0 = tx.getAttribute('y'); });
+    var stretchable = heroSpec.querySelectorAll('.sp-glow, .sp-continuum, .sp-lines');
+    var fitSpec = function () {
+      var on = specNarrow.matches;
+      heroSpec.setAttribute('viewBox', on ? '0 -205 1000 425' : '0 0 1000 220');
+      Array.prototype.forEach.call(stretchable, function (n) {
+        if (on) n.setAttribute('transform', 'matrix(1 0 0 ' + STRETCH + ' 0 ' + (BASE_Y * (1 - STRETCH)) + ')');
+        else n.removeAttribute('transform');
+      });
+      Array.prototype.forEach.call(specLabels, function (tx) {
+        var y0 = parseFloat(tx.dataset.y0);
+        tx.setAttribute('y', on ? (BASE_Y - (BASE_Y - y0) * STRETCH + 8).toFixed(1) : y0);
+      });
+    };
+    fitSpec();
+    if (specNarrow.addEventListener) specNarrow.addEventListener('change', fitSpec);
+  }
+
   /* ------------------------------------------- "how I find them" plot */
 
   // A schematic galaxy spectrum is redshifted through the J-PAS narrow-band
@@ -304,7 +331,10 @@
     var outEl = ex.querySelector('.ex-out');
     var playBtn = ex.querySelector('.ex-play');
 
-    var L0 = 3500, L1 = 9500, Y0 = 196, W = 1000;
+    // On narrow screens the plot is drawn taller (S stretches the flux axis)
+    // so the lines stay legible instead of shrinking with the width.
+    var L0 = 3500, L1 = 9500, Y0 = 196, W = 1000, S = 1, exZ = 0;
+    var exNarrow = window.matchMedia('(max-width: 760px)');
     var px = function (lam) { return (lam - L0) / (L1 - L0) * W; };
     var el = function (name, attrs, parent) {
       var n = document.createElementNS(SVGNS, name);
@@ -331,27 +361,38 @@
     var filt = [];
     for (var q = 0; q < 54; q++) filt.push(3780 + q * (9100 - 3780) / 53);
 
-    var shade = el('rect', { 'class': 'ex-shade', y: 14, height: Y0 - 14, width: px(L0 + 145) });
-    el('path', { 'class': 'ex-axis', d: 'M0 ' + (Y0 + 6) + ' H' + W });
-    [4000, 5000, 6000, 7000, 8000, 9000].forEach(function (l) {
-      el('path', { 'class': 'ex-axis', d: 'M' + px(l) + ' ' + (Y0 + 6) + ' v6' });
-      var tx = el('text', { 'class': 'ex-tick', x: px(l), y: Y0 + 34, 'text-anchor': 'middle' });
-      tx.textContent = l === 9000 ? '9000 Å' : String(l);
-    });
-    var spec = el('path', { 'class': 'ex-spec' });
-    var dotEls = filt.map(function (l) {
-      return el('circle', { r: 5.5, cx: px(l), fill: waveColour(l / 10), 'class': 'ex-dot' });
-    });
-    var lblO3 = el('text', { 'class': 'ex-lbl ex-lbl-key', 'text-anchor': 'middle' });
-    lblO3.textContent = '[O III]';
-    var lblHa = el('text', { 'class': 'ex-lbl', 'text-anchor': 'middle' });
-    lblHa.textContent = 'Hα';
+    var shade, spec, dotEls, lblO3, lblHa;
+
+    function build() {
+      var narrow = exNarrow.matches;
+      Y0 = narrow ? 372 : 196;
+      S = narrow ? 2.4 : 1;
+      exSvg.setAttribute('viewBox', '0 0 1000 ' + (narrow ? 460 : 250));
+      while (exSvg.firstChild) exSvg.removeChild(exSvg.firstChild);
+
+      shade = el('rect', { 'class': 'ex-shade', y: 14, height: Y0 - 14, width: px(L0 + 145) });
+      el('path', { 'class': 'ex-axis', d: 'M0 ' + (Y0 + 8) + ' H' + W });
+      [4000, 5000, 6000, 7000, 8000, 9000].forEach(function (l) {
+        el('path', { 'class': 'ex-axis', d: 'M' + px(l) + ' ' + (Y0 + 8) + ' v8' });
+        var tx = el('text', { 'class': 'ex-tick', x: px(l), y: Y0 + (narrow ? 56 : 34), 'text-anchor': 'middle' });
+        tx.textContent = l === 9000 ? '9000 Å' : String(l);
+      });
+      spec = el('path', { 'class': 'ex-spec' });
+      dotEls = filt.map(function (l) {
+        return el('circle', { cx: px(l), fill: waveColour(l / 10), 'class': 'ex-dot' });
+      });
+      lblO3 = el('text', { 'class': 'ex-lbl ex-lbl-key', 'text-anchor': 'middle' });
+      lblO3.textContent = '[O III]';
+      lblHa = el('text', { 'class': 'ex-lbl', 'text-anchor': 'middle' });
+      lblHa.textContent = 'Hα';
+      draw(exZ);
+    }
 
     function draw(z) {
       var d = '';
       for (var x = 0; x <= W; x += 2) {
         var lam = L0 + x / W * (L1 - L0);
-        d += (x ? 'L' : 'M') + x + ' ' + (Y0 - flux(lam, z)).toFixed(1);
+        d += (x ? 'L' : 'M') + x + ' ' + (Y0 - S * flux(lam, z)).toFixed(1);
       }
       spec.setAttribute('d', d);
 
@@ -359,7 +400,7 @@
       for (var i = 0; i < filt.length; i++) {
         var s = 0;
         for (var k = -6; k <= 6; k++) s += flux(filt[i] + k * 12.08, z);
-        dotEls[i].setAttribute('cy', (Y0 - s / 13).toFixed(1));
+        dotEls[i].setAttribute('cy', (Y0 - S * s / 13).toFixed(1));
         var dd = Math.abs(filt[i] - o3);
         if (dd < bestD) { bestD = dd; best = i; }
       }
@@ -368,17 +409,17 @@
       shade.style.opacity = bestD < 72.5 ? 1 : 0;
 
       lblO3.setAttribute('x', px(o3).toFixed(1));
-      lblO3.setAttribute('y', (Y0 - 150).toFixed(1));
+      lblO3.setAttribute('y', (Y0 - S * 136 - 18).toFixed(1));
       var ha = 6563 * (1 + z);
       lblHa.setAttribute('x', px(ha).toFixed(1));
-      lblHa.setAttribute('y', (Y0 - 84).toFixed(1));
+      lblHa.setAttribute('y', (Y0 - S * 70 - 16).toFixed(1));
       lblHa.style.opacity = ha < L1 - 60 ? 1 : 0;
 
       slider.value = z.toFixed(3);
       outEl.textContent = 'z = ' + z.toFixed(2) + ' · [O III] λ5007 observed at ' + Math.round(o3) + ' Å';
     }
 
-    var exZ = 0, exDir = 1, exPlaying = !reduceMotion, exVisible = false, exRaf = null, exLast = null;
+    var exDir = 1, exPlaying = !reduceMotion, exVisible = false, exRaf = null, exLast = null;
     var PERIOD = 9000; // ms for 0 → 0.8
 
     function exFrame(now) {
@@ -412,7 +453,8 @@
     }
 
     exZ = reduceMotion ? 0.3 : 0;
-    draw(exZ);
+    build();
+    if (exNarrow.addEventListener) exNarrow.addEventListener('change', build);
     exSync();
   }
 
