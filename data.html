@@ -18,7 +18,7 @@
 <meta property="og:url" content="https://antoniogimenezalcazar.github.io/data.html">
 <meta property="og:image" content="https://antoniogimenezalcazar.github.io/images/og-card.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css?v=20261223">
+<link rel="stylesheet" href="style.css?v=20261223b">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='9' fill='none' stroke='%2300a97f' stroke-width='2.5'/><circle cx='16' cy='16' r='3' fill='%2300a97f'/></svg>">
 <script>
 // Applied before first paint so a saved theme never flashes the other one.
@@ -65,7 +65,7 @@
     </header>
 
     <article class="res">
-      <p class="res-kind">Catalogue</p>
+      <p class="res-kind">Catalogues</p>
       <div class="res-body">
         <h2>917 extreme emission-line galaxies in J-PAS</h2>
         <p>The full sample of the A&amp;A 706, A261 paper in two tables: positions, redshifts, sizes, stellar masses, star formation rates and dust attenuation in one, emission-line quantities and ξ<sub>ion</sub> in the other.</p>
@@ -74,10 +74,6 @@
           <a class="lnk" href="https://arxiv.org/abs/2512.08484" target="_blank" rel="noopener">Paper</a>
         </p>
       </div>
-    </article>
-
-    <article class="res">
-      <p class="res-kind">Table</p>
       <div class="res-body">
         <h2>Electron temperatures and abundances with JWST, z = 1 to 9</h2>
         <p>The sample behind the direct-method mass–metallicity relation of the A&amp;A 715, A40 paper: 286 entries with coordinates, redshift, T<sub>e</sub>[O&nbsp;III] and T<sub>e</sub>[O&nbsp;II], density, extinction, 12+log(O/H), N/O, He/H and stellar mass, with uncertainties. Each row names its spectrum in the public <a href="https://dawn-cph.github.io/dja/" target="_blank" rel="noopener">DAWN JWST Archive</a>.</p>
@@ -96,7 +92,14 @@
         <img src="images/spaxfit.png" width="192" height="192" loading="lazy" alt="SpaxFit icon: a small spaxel map above an emission-line spectrum">
         <div>
           <h2>SpaxFit <span class="kind">in development, not public yet</span></h2>
-          <p>A desktop viewer for integral-field data. It opens MEGARA cubes and row-stacked spectra as well as slit spectra, fits emission lines with LiMe in a spaxel, an aperture or the whole cube, and turns the fits into maps, abundances and BPT diagrams. For Linux and macOS, in English and Spanish.</p>
+          <p>A desktop app for exploring integral-field data and measuring their emission lines without writing code. Click on a spaxel, or draw an aperture, and its spectrum appears straight away, ready to fit. It opens cubes, MEGARA row-stacked spectra and slit spectra.</p>
+          <ul class="findings">
+            <li><b>Line fitting</b> with <a href="https://github.com/Vital-Fernandez/lime" target="_blank" rel="noopener">LiMe</a>: several kinematic components, tied lines, and ΔBIC to tell whether an extra component is really needed.</li>
+            <li><b>Maps</b> of flux, velocity and width, fitting the whole cube and choosing the number of components spaxel by spaxel.</li>
+            <li><b>Physics</b> from those fits: extinction, density, T<sub>e</sub>, direct-method O/H, N/O and BPT diagrams, for an aperture or as maps.</li>
+            <li><b>Figures and tables</b> ready to export, with sessions you can save and share.</li>
+          </ul>
+          <p>Runs on Linux and macOS, in English and Spanish.</p>
         </div>
       </div>
     </article>
@@ -114,6 +117,6 @@
   </div>
 </footer>
 
-<script src="script.js?v=20261223"></script>
+<script src="script.js?v=20261223b"></script>
 </body>
 </html>

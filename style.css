@@ -707,6 +707,8 @@ a:hover { color: var(--accent-2); text-decoration-color: currentColor; }
 .res h2 { font-family: var(--serif); font-weight: 500; font-size: 22px; line-height: 1.25; margin: 0 0 8px; text-wrap: balance; }
 .res-body p { margin: 0 0 8px; font-size: 16.5px; color: var(--ink-2); text-wrap: pretty; }
 .res-links .lnk:first-child { margin-left: 0; }
+.res-body + .res-body { grid-column: 2; margin-top: 24px; }
+.res .findings { font-size: 16px; margin: 0 0 10px; }
 .res-app { display: flex; gap: 20px; align-items: flex-start; }
 .res-app img { flex: none; width: 72px; height: 72px; }
 
@@ -949,6 +951,7 @@ a:hover { color: var(--accent-2); text-decoration-color: currentColor; }
   .topbar-in { justify-content: space-between; }
   .sec-head, .yr-group, .out, .res { grid-template-columns: 1fr; }
   .res-kind { font-size: 18px; }
+  .res-body + .res-body { grid-column: 1; }
   .res-app { gap: 14px; }
   .res-app img { width: 52px; height: 52px; }
   .yr { margin-bottom: 14px; font-size: 26px; }
