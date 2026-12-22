@@ -16,6 +16,7 @@ tables/       data tables offered for download on data.html
 style.css     design system and responsive layout
 script.js     theme toggle, star field, parallax, filter strips, active nav, lightbox
 images/       photos used in the hero, talks and outreach sections
+favicon.*     tab icon: the [O III] doublet, 1:3 (plus apple-touch-icon.png)
 .nojekyll     tells GitHub Pages to serve the files as-is
 ```
 
