@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data &amp; utilities · Antonio Giménez Alcázar</title>
+<meta name="description" content="Catalogues, spectra and software from the work of Antonio Giménez Alcázar, astrophysicist at the IAA-CSIC.">
+<meta name="author" content="Antonio Giménez Alcázar">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,500;0,600;1,400&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://antoniogimenezalcazar.github.io/data.html">
+<meta name="theme-color" content="#f5f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0c10" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Data &amp; utilities · Antonio Giménez Alcázar">
+<meta property="og:description" content="Catalogues, spectra and software from the work of Antonio Giménez Alcázar, astrophysicist at the IAA-CSIC.">
+<meta property="og:url" content="https://antoniogimenezalcazar.github.io/data.html">
+<meta property="og:image" content="https://antoniogimenezalcazar.github.io/images/og-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css?v=20261223">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='9' fill='none' stroke='%2300a97f' stroke-width='2.5'/><circle cx='16' cy='16' r='3' fill='%2300a97f'/></svg>">
+<script>
+// Applied before first paint so a saved theme never flashes the other one.
+(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+</script>
+</head>
+<body class="subpage">
+
+<canvas class="skyfield" aria-hidden="true"></canvas>
+<div class="filters filters-top" aria-hidden="true"></div>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="./">Antonio Giménez Alcázar</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="./#research">Research</a>
+      <a href="./#publications">Publications</a>
+      <a class="active" aria-current="page" href="data.html">Data &amp; utilities</a>
+      <a href="./#talks">Talks</a>
+      <a href="./#outreach">Outreach</a>
+      <a href="./#about">About</a>
+      <a href="./#contact">Contact</a>
+    </nav>
+    <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch colour theme" title="Switch colour theme">
+      <svg class="ico-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2"/>
+        <path d="M12 2.6v2.2M12 19.2v2.2M4.3 4.3l1.6 1.6M18.1 18.1l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.3 19.7l1.6-1.6M18.1 5.9l1.6-1.6"/>
+      </svg>
+      <svg class="ico-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20.5 14.3A8.6 8.6 0 1 1 9.7 3.5a6.9 6.9 0 0 0 10.8 10.8Z"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+<section class="band">
+  <div class="wrap">
+    <header class="sec-head">
+      <h1>Data &amp; utilities</h1>
+      <p>Data from my papers and the software I write. If you need something that isn't here, <a href="mailto:agimenez@iaa.es">write to me</a>.</p>
+    </header>
+
+    <article class="res">
+      <p class="res-kind">Catalogue</p>
+      <div class="res-body">
+        <h2>917 extreme emission-line galaxies in J-PAS</h2>
+        <p>The full sample of the A&amp;A 706, A261 paper in two tables: positions, redshifts, sizes, stellar masses, star formation rates and dust attenuation in one, emission-line quantities and ξ<sub>ion</sub> in the other.</p>
+        <p class="res-links">
+          <a class="lnk" href="https://cdsarc.cds.unistra.fr/viz-bin/cat/J/A+A/706/A261" target="_blank" rel="noopener">VizieR J/A+A/706/A261</a>
+          <a class="lnk" href="https://arxiv.org/abs/2512.08484" target="_blank" rel="noopener">Paper</a>
+        </p>
+      </div>
+    </article>
+
+    <article class="res">
+      <p class="res-kind">Spectra</p>
+      <div class="res-body">
+        <h2>JWST spectra behind the mass–metallicity relation</h2>
+        <p>The 286 galaxies of the A&amp;A 715, A40 paper come from the DAWN JWST Archive, where the reduced NIRSpec spectra are public.</p>
+        <p class="res-links">
+          <a class="lnk" href="https://dawn-cph.github.io/dja/" target="_blank" rel="noopener">DAWN JWST Archive</a>
+          <a class="lnk" href="https://arxiv.org/abs/2605.05327" target="_blank" rel="noopener">Paper</a>
+        </p>
+      </div>
+    </article>
+
+    <article class="res">
+      <p class="res-kind">Software</p>
+      <div class="res-body res-app">
+        <img src="images/visor-ifu.png" width="192" height="192" loading="lazy" alt="Visor IFU icon: a small spaxel map above an emission-line spectrum">
+        <div>
+          <h2>Visor IFU <span class="kind">in development, not public yet</span></h2>
+          <p>A desktop viewer for integral-field data. It opens MEGARA cubes and row-stacked spectra as well as slit spectra, fits emission lines with LiMe in a spaxel, an aperture or the whole cube, and turns the fits into maps, abundances and BPT diagrams. For Linux and macOS, in English and Spanish.</p>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="filters filters-foot" aria-hidden="true"></div>
+  <div class="wrap foot-in">
+    <span>© <span id="year">2026</span> Antonio Giménez Alcázar</span>
+    <span>The colour strip stands for the 56 J-PAS filters, from the near-ultraviolet to the near-infrared.</span>
+    <span>Last updated December 2026</span>
+  </div>
+</footer>
+
+<script src="script.js?v=20261223"></script>
+</body>
+</html>

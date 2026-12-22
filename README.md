@@ -10,6 +10,7 @@ A static site. No build step, no dependencies, no framework.
 
 ```
 index.html    content and structure
+data.html     data and utilities page (its header and footer are copies of index.html)
 404.html      shown for any unknown path
 style.css     design system and responsive layout
 script.js     theme toggle, star field, parallax, filter strips, active nav, lightbox

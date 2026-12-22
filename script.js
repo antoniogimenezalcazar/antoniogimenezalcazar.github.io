@@ -59,7 +59,10 @@
 
   var links = Array.prototype.slice.call(document.querySelectorAll('.nav a'));
   var sections = links
-    .map(function (a) { return document.querySelector(a.getAttribute('href')); })
+    .map(function (a) {
+      var h = a.getAttribute('href');
+      return h.charAt(0) === '#' ? document.querySelector(h) : null;
+    })
     .filter(Boolean);
 
   if (sections.length && 'IntersectionObserver' in window) {
