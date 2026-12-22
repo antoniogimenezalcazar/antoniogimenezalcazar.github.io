@@ -227,6 +227,18 @@ a:hover { color: var(--accent-2); text-decoration-color: currentColor; }
 }
 .nav a.active::after { transform: scaleX(1); }
 
+/* Links to another page, set apart from the section links by a bar. */
+.nav .nav-page { margin-left: 21px; }
+.nav .nav-page::before {
+  content: "";
+  position: absolute;
+  left: -21px;
+  top: 50%;
+  height: 15px;
+  margin-top: -7.5px;
+  border-left: 1px solid var(--rule-2);
+}
+
 .theme-btn {
   flex: none;
   width: 36px;
@@ -980,7 +992,7 @@ a:hover { color: var(--accent-2); text-decoration-color: currentColor; }
 
 /* ------------------------------------------------------------ phones */
 
-@media (max-width: 900px) {
+@media (max-width: 980px) {
   .topbar-in { justify-content: space-between; }
   /* Section links stay available: a second, swipeable row in the header. */
   .topbar-in { flex-wrap: wrap; height: auto; padding-top: 10px; row-gap: 0; }

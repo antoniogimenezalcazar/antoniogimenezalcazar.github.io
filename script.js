@@ -55,6 +55,10 @@
     onScroll();
   }
 
+  /* On narrow screens the nav scrolls sideways: bring the current page into view. */
+  var here = document.querySelector('.nav [aria-current]');
+  if (here) here.parentNode.scrollLeft = here.offsetLeft - 60;
+
   /* ------------------------------------------------ active nav link */
 
   var links = Array.prototype.slice.call(document.querySelectorAll('.nav a'));
@@ -80,7 +84,8 @@
     // The last section is too short to reach the spy's band: mark it at the bottom.
     window.addEventListener('scroll', function () {
       if (window.innerHeight + window.scrollY < document.documentElement.scrollHeight - 4) return;
-      links.forEach(function (a, i) { a.classList.toggle('active', i === links.length - 1); });
+      var last = '#' + sections[sections.length - 1].id;
+      links.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === last); });
     }, { passive: true });
   }
 
