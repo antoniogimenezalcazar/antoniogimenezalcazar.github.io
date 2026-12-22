@@ -952,7 +952,8 @@ a:hover { color: var(--accent-2); text-decoration-color: currentColor; }
 
 /* ------------------------------------------------------------ phones */
 
-@media (max-width: 760px) {
+@media (max-width: 900px) {
+  .topbar-in { justify-content: space-between; }
   /* Section links stay available: a second, swipeable row in the header. */
   .topbar-in { flex-wrap: wrap; height: auto; padding-top: 10px; row-gap: 0; }
   .nav {
@@ -970,7 +971,9 @@ a:hover { color: var(--accent-2); text-decoration-color: currentColor; }
   .nav::-webkit-scrollbar { display: none; }
   .nav a { padding: 10px 0 12px; font-size: 14.5px; }
   html { scroll-padding-top: 108px; }
+}
 
+@media (max-width: 760px) {
   /* Comfortable tap targets. */
   .hero-links { gap: 6px 22px; }
   .hero-links .btn-primary { flex: 1 1 100%; justify-content: center; min-height: 48px; }
